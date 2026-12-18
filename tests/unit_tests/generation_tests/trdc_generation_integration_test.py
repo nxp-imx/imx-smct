@@ -9,7 +9,7 @@
 Drives MBC and MDAC assignments through the full generation path and
 asserts observable generated #define / struct output content.
 
-Split from trdc_generation_test.py (already >400 lines) per tests.instructions.md.
+Split from trdc_generation_test.py (already >400 lines) per the write-tests skill (~400-line guideline).
 """
 
 # pylint: disable=protected-access

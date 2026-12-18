@@ -12,7 +12,6 @@ import logging
 import math
 import os.path
 import random as _random_module
-import shutil
 import typing
 from random import random
 from tempfile import TemporaryDirectory
@@ -33,7 +32,7 @@ from smct.resources.res_mdac import MdacResource
 from smct.resources.res_mrc import MrcResource
 from smct.resources.resource_base import MacroResource
 from smct.resources.resource_database_provider import ResourceDatabaseProvider
-from tests.regression_tests.regression_device_test_base import PERL_TIMEOUT_SECONDS
+from tests.regression_tests.regression_device_test_base import PERL_TIMEOUT_SECONDS, require_perl
 from tests.test_utils import execute_binary, execute_cli, get_smct_root
 from tests.utils.cfg_file_generator import (
     AccessRight,
@@ -51,7 +50,7 @@ from tests.utils.file_diff import FileDiffer
 from tests.utils.perl_output_classifier import PerlFileStatus, PerlOutputClassifier
 from tests.utils.smct_output_validator import SmctOutputValidator
 
-TEST_BOARDS: Dict[str, List[str]] = {"MIMX95": ["mcimx95evk"], "MIMX952": ["mcimx952evk"], "MIMX94": ["mcimx94evk"], "MIMX937": ["mcimx937evk"]}
+TEST_BOARDS: Dict[str, List[str]] = {"MIMX95": ["mcimx95evk"], "MIMX952": ["mcimx952evk"], "MIMX94": ["mcimx94evk"], "MIMX937": ["mcimx937frdm"]}
 _TEST_BOARD_IDS: List[str] = ["generated_mx95", "generated_mx952", "generated_mx94", "generated_mx937"]
 _MU_CONFIGS: List[Tuple[int, int]] = [(9, 8), (1, 0), (3, 2), (5, 4), (7, 6)]
 
@@ -86,7 +85,7 @@ def _get_lms_limit(device: str) -> int:
     Returns:
         Maximum number of logical machines
     """
-    if device in ("MIMX95", "MIMX952"):
+    if device in ("MIMX95", "MIMX952", "MIMX937"):
         return 3
     if device == "MIMX94":
         return 4
@@ -927,15 +926,9 @@ def _test_cfg(capsys: Any, test_directory: str, sm_fw_root: str, configuration_c
     # Stage 4: Run Perl tool (advisory — failure is not blocking)
     config_tool = os.path.join(sm_fw_root, "configs", "configtool.pl")
 
-    # Check if Perl is available
-    if shutil.which("perl") is None:
-        pytest.skip("Perl not found in PATH, skipping Perl comparison")
+    perl = require_perl(config_tool)
 
-    # Check if configtool.pl exists
-    if not os.path.isfile(config_tool):
-        pytest.skip(f"Perl configtool not found at {config_tool}, skipping comparison")
-
-    perl_code, _, perl_stderr = execute_binary("perl", [config_tool, "-i", file_path, "-o", output_path_golden], timeout=PERL_TIMEOUT_SECONDS)
+    perl_code, _, perl_stderr = execute_binary(perl, [config_tool, "-i", file_path, "-o", output_path_golden], timeout=PERL_TIMEOUT_SECONDS)
 
     if perl_code != 0:
         logging.warning(

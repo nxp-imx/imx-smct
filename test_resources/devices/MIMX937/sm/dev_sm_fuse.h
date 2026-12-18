@@ -54,7 +54,7 @@
 /* Defines */
 
 /*! Number of device fuses */
-#define DEV_SM_NUM_FUSE  27U
+#define DEV_SM_NUM_FUSE  28U
 
 /*! Size of OTP */
 #define DEV_SM_NUM_OTP  610U
@@ -76,20 +76,21 @@
 #define DEV_SM_FUSE_DCSS_DISABLE       10U  /*!< Display controller disable */
 #define DEV_SM_FUSE_ISP_DISABLE        11U  /*!< ISP disable */
 #define DEV_SM_FUSE_PCIE1_DISABLE      12U  /*!< PCIe1 disable */
-#define DEV_SM_FUSE_GPU3D_DISABLE      13U  /*!< GPU disable */
-#define DEV_SM_FUSE_VPU_DISABLE        14U  /*!< VPU disable */
-#define DEV_SM_FUSE_TSENSOR0_TRIM1     15U  /*!< ANA sensor trim 1 */
-#define DEV_SM_FUSE_TSENSOR0_TRIM2     16U  /*!< ANA sensor trim 2 */
-#define DEV_SM_FUSE_TSENSOR1_TRIM1     17U  /*!< A55 sensor trim 1 */
-#define DEV_SM_FUSE_TSENSOR1_TRIM2     18U  /*!< A55 sensor trim 2 */
-#define DEV_SM_FUSE_FRO_TRIM           19U  /*!< FRO trim */
-#define DEV_SM_FUSE_M33_ROM_PATCH_VER  20U  /*!< M33 ROM patch version */
-#define DEV_SM_FUSE_ECID3              21U  /*!< ECID 3 */
-#define DEV_SM_FUSE_ECID2              22U  /*!< ECID 2 */
-#define DEV_SM_FUSE_ECID1              23U  /*!< ECID 1 */
-#define DEV_SM_FUSE_ECID0              24U  /*!< ECID 0 */
-#define DEV_SM_FUSE_PMRO               25U  /*!< PMRO */
-#define DEV_SM_FUSE_DIMMING            26U  /*!< Local dimming */
+#define DEV_SM_FUSE_DRAM_WIDTH         13U  /*!< DRAM width */
+#define DEV_SM_FUSE_GPU3D_DISABLE      14U  /*!< GPU disable */
+#define DEV_SM_FUSE_VPU_DISABLE        15U  /*!< VPU disable */
+#define DEV_SM_FUSE_TSENSOR0_TRIM1     16U  /*!< ANA sensor trim 1 */
+#define DEV_SM_FUSE_TSENSOR0_TRIM2     17U  /*!< ANA sensor trim 2 */
+#define DEV_SM_FUSE_TSENSOR1_TRIM1     18U  /*!< A55 sensor trim 1 */
+#define DEV_SM_FUSE_TSENSOR1_TRIM2     19U  /*!< A55 sensor trim 2 */
+#define DEV_SM_FUSE_FRO_TRIM           20U  /*!< FRO trim */
+#define DEV_SM_FUSE_M33_ROM_PATCH_VER  21U  /*!< M33 ROM patch version */
+#define DEV_SM_FUSE_ECID3              22U  /*!< ECID 3 */
+#define DEV_SM_FUSE_ECID2              23U  /*!< ECID 2 */
+#define DEV_SM_FUSE_ECID1              24U  /*!< ECID 1 */
+#define DEV_SM_FUSE_ECID0              25U  /*!< ECID 0 */
+#define DEV_SM_FUSE_PMRO               26U  /*!< PMRO */
+#define DEV_SM_FUSE_DIMMING            27U  /*!< Local dimming */
 /** @} */
 
 /*! Extract PN package */
@@ -129,6 +130,8 @@
 #define DEV_SM_PN_LTR_CORE  "1246"
 /*! Letters for market segment/temp */
 #define DEV_SM_LTR_MKT     "DXCA"
+/*! Letters for dram width */
+#define DEV_SM_LTR_DRAM_WD     "AB"
 /** @} */
 
 /* Types */

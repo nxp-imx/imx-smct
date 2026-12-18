@@ -23,9 +23,10 @@ macro definitions).
 **What is intentionally ignored:**
 - Copyright year differences
 - Comment wording and placement
-- Whitespace, indentation, and alignment
-- Hexadecimal letter case (0xabc vs 0xABC)
+- Trailing whitespace; runs of spaces count as one (space indentation and alignment)
 - Extra blank lines
+
+Hexadecimal letter case (0xabc vs 0xABC) and tabs inside a line are compared as written.
 
 **Why these differences are acceptable:**
 SMCT is a complete rewrite with enhanced diagnostics and richer output formatting,
@@ -39,14 +40,13 @@ the legacy Perl tool. It is tested separately in regression_fusa_test.py.
 
 import logging
 import os.path
-import shutil
 from tempfile import TemporaryDirectory
 from typing import Any, Set
 
 import pytest
 
 from smct import utils
-from tests.test_utils import execute_binary, execute_cli, get_smct_root
+from tests.test_utils import execute_binary, execute_cli, find_perl, get_smct_root
 from tests.utils.file_diff import FileDiffer
 from tests.utils.smct_output_validator import SmctOutputValidator
 
@@ -72,6 +72,29 @@ def find_firmware_root() -> str:
     if firmware_root_temp is None:
         pytest.fail("Could not find firmware root directory")
     return os.path.abspath(firmware_root_temp)  # type: ignore[arg-type]
+
+
+def require_perl(config_tool: str) -> str:
+    """Return the Perl executable for running `config_tool`.
+
+    Calls pytest.skip() when Perl is not on PATH or configtool.pl is missing, and pytest.fail()
+    when SMCT_PERL is set but does not resolve, so a stale override does not silently skip the parity check.
+
+    Args:
+        config_tool: Absolute path to configtool.pl
+
+    Returns:
+        Path to the Perl executable.
+    """
+    perl = find_perl()
+    if perl is None:
+        override = os.environ.get("SMCT_PERL")
+        if override:
+            pytest.fail(f"SMCT_PERL={override!r} is not an executable Perl")
+        pytest.skip("Perl not found in PATH, skipping Perl comparison")
+    if not os.path.isfile(config_tool):
+        pytest.skip(f"Perl configtool not found at {config_tool}, skipping comparison")
+    return perl  # type: ignore[return-value]
 
 
 def run_device_regression_test(capsys: Any, config: str, expected_diff_files: Set[str] | None = None) -> None:
@@ -108,15 +131,9 @@ def run_device_regression_test(capsys: Any, config: str, expected_diff_files: Se
 
         # 1. Run Perl legacy tool
 
-        # Check if Perl is available
-        if shutil.which("perl") is None:
-            pytest.skip("Perl not found in PATH, skipping Perl comparison")
+        perl = require_perl(config_tool)
 
-        # Check if configtool.pl exists
-        if not os.path.isfile(config_tool):
-            pytest.skip(f"Perl configtool not found at {config_tool}, skipping comparison")
-
-        perl_code, _, perl_stderr = execute_binary("perl", [config_tool, "-i", config, "-o", golden], timeout=PERL_TIMEOUT_SECONDS)
+        perl_code, _, perl_stderr = execute_binary(perl, [config_tool, "-i", config, "-o", golden], timeout=PERL_TIMEOUT_SECONDS)
 
         if perl_code != 0:
             logger.warning(

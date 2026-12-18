@@ -388,7 +388,7 @@ def test_scmi_channel_init_invalid_channel_type() -> None:
 
     ScmiChannel.channel_types = {"a2p": "A2P"}
 
-    with pytest.raises(CfgToolException, match="Unknown SCMI CHANNEL type"):
+    with pytest.raises(CfgToolException, match="Unknown SCMI CHANNEL type 'invalid_type'"):
         ScmiChannel(mock_agent, "invalid_type", None, None, None)
 
 

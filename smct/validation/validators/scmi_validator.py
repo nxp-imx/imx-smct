@@ -17,6 +17,8 @@ from smct.owners.owner_lm import LM
 from smct.validation.validation_entry import ValidationEntry
 from smct.validation.validator_base import ValidatorBase
 
+_re_agent_id = re.compile(r"SCMI_AGENT(\d+)")
+
 
 def _validate_agent_ids(configuration: ConfigurationData, result: List[ValidationEntry]) -> None:
     """Checks validity of SCMI agent IDs.
@@ -25,11 +27,10 @@ def _validate_agent_ids(configuration: ConfigurationData, result: List[Validatio
         configuration: The configuration data to validate
         result: List to append validation entries to
     """
-    pattern = re.compile(r"SCMI_AGENT(\d+)")
     all_agents = configuration.get_all_scmi_agents()
     ids = []
     for agent in all_agents:
-        match = pattern.match(agent.get_id())
+        match = _re_agent_id.match(agent.get_id())
         if match is not None:
             ids.append(utils.parse_int(match.group(1)))
     agents_amount = len(all_agents)

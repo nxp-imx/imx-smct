@@ -492,7 +492,7 @@ class CfgFileParser:
                 if complete:
                     line += ln
                 else:
-                    line += ln[:-1]
+                    line += ln[:-1] + " "  # joined with a space, like configtool.pl
                     continue
 
                 if _re_comment.match(line) or _re_blank.match(line):

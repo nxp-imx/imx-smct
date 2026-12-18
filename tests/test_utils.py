@@ -7,10 +7,11 @@
 
 """Test utility functions for SMCT testing framework."""
 
-import os.path
+import os
+import shutil
 import subprocess
 from contextlib import contextmanager
-from typing import Any, Dict, Iterator, List, Tuple, Type
+from typing import Any, Dict, Iterator, List, Optional, Tuple, Type
 
 from smct import smct
 from smct.configuration.confdata import ConfigurationData
@@ -91,6 +92,20 @@ def execute_binary(binary_path: str, arguments: List[str], stdin: str | None = N
             process.communicate()
             raise
     return process.returncode, stdout_bytes.decode("utf-8"), stderr_bytes.decode("utf-8")
+
+
+def find_perl() -> Optional[str]:
+    """Return the Perl executable for configtool.pl runs.
+
+    `SMCT_PERL` (executable path or name) overrides the PATH lookup, e.g. to pick a native Perl
+    when Git for Windows' Perl comes first on PATH. A set but unresolvable `SMCT_PERL` returns None
+    instead of falling back to PATH, so a misconfiguration is not hidden.
+
+    Returns:
+        Path to the Perl executable, or None when it is not found.
+    """
+    override = os.environ.get("SMCT_PERL")
+    return shutil.which(override) if override else shutil.which("perl")
 
 
 def set_up() -> None:

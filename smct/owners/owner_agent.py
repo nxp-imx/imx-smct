@@ -349,7 +349,7 @@ class ScmiChannel(Channel):
         self._agent: "ScmiAgent" = agent
         self._xport_channel: Channel | None = None
         if channel_type not in self.channel_types:
-            raise CfgToolException(f"Unknown SCMI CHANNEL type '{type}'")
+            raise CfgToolException(f"Unknown SCMI CHANNEL type '{channel_type}'")
         self._sequence: str | None = sequence
         if sequence is not None and sequence not in self.sequence_types:
             source = "/".join(["user_config", agent.get_id(), "scmi_channel"])

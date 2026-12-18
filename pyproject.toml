@@ -49,7 +49,14 @@ test = [
 ]
 
 [tool.setuptools.package-data]
-smct = ["../sm_model/**/*.json", "validation/schemas/*.json"]
+smct = [
+    "../sm_model/**/*.json",
+    "validation/schemas/*.json",
+    "../readme.md",
+    "../cfg_syntax.md",
+    "../release_notes.md",
+    "../SBOM-System_Manager_configuration_tool.spdx.json",
+]
 
 [tool.setuptools.dynamic]
 version = {attr = "smct._version.__version__"}
@@ -104,14 +111,14 @@ repo-path = "."
 module = "codecheck"
 coverage-report = "reports/coverage.xml"
 coverage-cutoff = 0.8
-parent-branch = "origin/26.09/integration"
+parent-branch = "origin/26.12/integration"
 include-merges = 0
 verbose = 0
 debug = 0
 full-file-test = 0
 
 [tool.nxp_codecheck]
-git_parent_branch = "origin/26.09/integration"
+git_parent_branch = "origin/26.12/integration"
 output_directory = "reports"
 default_check_paths = ["smct", "tests"]
 

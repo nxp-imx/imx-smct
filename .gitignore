@@ -21,7 +21,3 @@ ENV/
 .vscode/
 .idea/
 smct.egg-info/
-
-# Agent session memory
-.github/memories/
-.verorules/memories/

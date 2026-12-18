@@ -14,6 +14,7 @@ The System Manager Config Tool Command Line Interface is a Python-based configur
 - [Workflow examples](#workflow-examples)
 - [Compiling SM using SMCT CLI instead of configtool.pl](#compiling-sm-using-smct-cli-instead-of-configtoolpl)
 - [Common errors and solutions](#common-errors-and-solutions)
+- [CFG syntax reference](cfg_syntax.md) (separate file)
 
 ## Overview
 
@@ -295,6 +296,7 @@ The `error_log.json` file contains structured error information:
 📁 imx-smct/                              ← SM Config Tool CLI root
 │   ├── 📄 smct.py                        ← Main SMCT CLI tool
 │   ├── 📄 readme.md                      ← SMCT documentation
+│   ├── 📄 cfg_syntax.md                  ← CFG syntax reference
 │   ├── 📁 sm_model/                      ← SM and SOC resource files
 │   └── 📁 smct/                          ← SMCT source code modules
 │

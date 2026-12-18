@@ -8,11 +8,22 @@
 """Unit tests for LogicalMachinesValidator class"""
 
 import logging
+from typing import Iterator
 from unittest.mock import Mock
+
+import pytest
 
 from smct.owners.owner_lm import LM
 from smct.validation.validators.logical_machines_validator import LogicalMachinesValidator
 from tests import test_utils
+
+
+@pytest.fixture(autouse=True)
+def restore_lm_sm_did() -> Iterator[None]:
+    """Restore LM.sm_did, which several tests set on the class."""
+    saved = getattr(LM, "sm_did", None)
+    yield
+    test_utils.restore_class_attr(LM, "sm_did", saved)
 
 
 def test_validate_empty_configuration() -> None:

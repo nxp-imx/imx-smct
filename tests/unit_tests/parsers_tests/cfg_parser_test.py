@@ -7,6 +7,7 @@
 """Unit tests for smct.parsers.cfg_parser CFG file parser wiring."""
 
 import os
+from pathlib import Path
 from unittest.mock import Mock, patch
 
 import pytest
@@ -14,6 +15,7 @@ import pytest
 from smct.configuration.configuration_provider import ConfigurationProvider
 from smct.model.chip_model_provider import ChipModelProvider
 from smct.parsers.cfg_parser import CfgFileParser
+from smct.parsers.command_parser import CfgCommandParser
 from smct.parsers.hdr_parser import ApiResourceParser
 from smct.resources.resource_database_provider import ResourceDatabaseProvider
 
@@ -67,3 +69,16 @@ class TestCfgFileParser:
             parser.parse_device("C:\\root", "MIMX95")
 
         parse_file.assert_called_once_with(os.path.join("C:\\root", "devices", "MIMX95", "configtool", "device.cfg"))
+
+    def test_parse_file_joins_continuation_lines_with_space(self, tmp_path: Path) -> None:
+        """A line ending in a backslash is joined with the next line by a space, also without whitespace before it."""
+        cfg_file = tmp_path / "board.cfg"
+        cfg_file.write_text("DOX name=A\\\n    desc=B\n", encoding="utf-8")
+        parser = CfgFileParser()
+        parser.set_command_parser(CfgCommandParser())
+
+        with patch.object(parser, "_parse_line") as parse_line:
+            parser.parse_file(str(cfg_file))
+
+        parse_line.assert_called_once()
+        assert parse_line.call_args.args[0] == "DOX name=A desc=B"

@@ -83,6 +83,24 @@ class TestVersionValidator:
         assert "4" in msg
         assert "5" in msg
 
+    def test_validate_mismatch_message_explains_cause_and_resolution(self, tmp_path: pathlib.Path) -> None:
+        """validate() mismatch message names the version sources, the root cause and the resolution."""
+        _write_configtool_pl(tmp_path, "my $configVer = 4\n")
+        mock_conf = _make_conf(tmp_path)
+        with patch(_PRODUCT_INFO_PATCH) as mock_pi:
+            mock_pi.get_sm_fw_compatible_version.return_value = 5
+            mock_pi.get_smct_version_string.return_value = "26.12.00"
+            validator = VersionValidator()
+            result = validator.validate(mock_conf)
+        msg = result[0].get_error_message()
+        assert msg.startswith("Incompatible versions of configuration files.")
+        assert "version 4 ($configVer in configtool.pl)" in msg
+        assert "this tool (SMCT 26.12.00) supports version 5" in msg
+        assert "version 5 (GEN_CONFIG_VER in generated config.mak)" in msg
+        assert "Cause: the SM FW sources and SMCT are from releases that do not match." in msg
+        assert "Resolution:" in msg
+        assert "--sm_dir" in msg
+
     def test_validate_mismatch_source_is_file_path(self, tmp_path: pathlib.Path) -> None:
         """validate() mismatch ValidationEntry source is the configtool.pl path."""
         pl_file = _write_configtool_pl(tmp_path, "my $configVer = 3\n")
@@ -138,6 +156,8 @@ class TestVersionValidator:
                 validator.validate(mock_conf)
         error_messages = [r.getMessage() for r in caplog.records if r.levelno == logging.ERROR]
         assert any("Missing SM FW configuration version" in msg for msg in error_messages)
+        assert any("Cause:" in msg and "Resolution:" in msg for msg in error_messages)
+        assert any("rel_imx_sm_2025q1" in msg and "newer SM FW" in msg for msg in error_messages)
 
     def test_validate_multiple_version_lines_returns_empty_list(self, tmp_path: pathlib.Path, caplog: pytest.LogCaptureFixture) -> None:
         """validate() returns [] and logs ERROR when more than one configVer line exists."""
@@ -162,3 +182,4 @@ class TestVersionValidator:
                 validator.validate(mock_conf)
         error_messages = [r.getMessage() for r in caplog.records if r.levelno == logging.ERROR]
         assert any("more than one line" in msg for msg in error_messages)
+        assert any("Cause:" in msg and "Resolution:" in msg for msg in error_messages)

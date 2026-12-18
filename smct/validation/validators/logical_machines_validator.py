@@ -16,6 +16,8 @@ from smct.owners.owner_lm import LM
 from smct.validation.validation_entry import ValidationEntry
 from smct.validation.validator_base import ValidatorBase
 
+_re_lm_id = re.compile(r"LM(\d+)")
+
 
 def _validate_lm0(logical_machine: LM, result: List[ValidationEntry]) -> None:
     """Checks validity of logical machine 0 configuration.
@@ -88,11 +90,10 @@ def _validate_lm_ids(logical_machines: List[LM], result: List[ValidationEntry]) 
         logical_machines: List of logical machines to validate.
         result: List to append validation entries to.
     """
-    pattern = re.compile(r"LM(\d+)")
     ids = []
     for logical_machine in logical_machines:
         lm_id = logical_machine.get_id()
-        match = pattern.match(lm_id)
+        match = _re_lm_id.match(lm_id)
         if match is not None:
             ids.append(utils.parse_int(match.group(1)))
         else:
